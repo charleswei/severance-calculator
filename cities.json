@@ -1,0 +1,58 @@
+[
+  {
+    "id": "beijing",
+    "name": "北京",
+    "avg_monthly_wage": 11937,
+    "data_year": 2024,
+    "source_note": "北京市人社局公布的2024年度全口径城镇单位就业人员月平均工资"
+  },
+  {
+    "id": "shanghai",
+    "name": "上海",
+    "avg_monthly_wage": 12434,
+    "data_year": 2024,
+    "source_note": "上海市人社局公布的2024年度全口径城镇单位就业人员月平均工资"
+  },
+  {
+    "id": "shenzhen",
+    "name": "深圳",
+    "avg_monthly_wage": 14540,
+    "data_year": 2024,
+    "source_note": "深圳市统计局2024年全口径城镇单位就业人员月平均工资（174478元/年÷12）"
+  },
+  {
+    "id": "guangzhou",
+    "name": "广州",
+    "avg_monthly_wage": 9183,
+    "data_year": 2024,
+    "source_note": "广东省2024年全口径城镇单位就业人员月平均工资（广州市级全口径待官方更新后替换）"
+  },
+  {
+    "id": "hangzhou",
+    "name": "杭州",
+    "avg_monthly_wage": 8433,
+    "data_year": 2024,
+    "source_note": "浙江省2024年全口径城镇单位就业人员月平均工资（101194元/年÷12）"
+  },
+  {
+    "id": "chengdu",
+    "name": "成都",
+    "avg_monthly_wage": 7646,
+    "data_year": 2024,
+    "source_note": "四川省2024年全口径城镇单位就业人员月平均工资（成都市已不再单独发布全口径）"
+  },
+  {
+    "id": "nanjing",
+    "name": "南京",
+    "avg_monthly_wage": 8254,
+    "data_year": 2024,
+    "source_note": "江苏省2024年全口径城镇单位就业人员月平均工资"
+  },
+  {
+    "id": "wuhan",
+    "name": "武汉",
+    "avg_monthly_wage": 7339,
+    "data_year": 2024,
+    "source_note": "湖北省2024年全口径城镇单位就业人员月平均工资（用于社保缴费基数核定）"
+  }
+]
