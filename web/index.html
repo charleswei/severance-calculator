@@ -129,6 +129,24 @@
       padding: 12px;
     }
     #saveImageBtn:hover { background: #eef4ff; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-row button { flex: 1; margin: 0; }
+    .btn-secondary {
+      background: #fff;
+      color: #0052cc;
+      border: 1px solid #0052cc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #eef4ff; }
+    .btn-danger {
+      background: #fff;
+      color: #c00;
+      border: 1px solid #e0a0a0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #fff5f5; }
     .foot { margin-top: 20px; font-size: 0.75rem; color: #888; }
   </style>
 </head>
@@ -137,9 +155,20 @@
 
   <label for="city">选择城市</label>
   <select id="city"></select>
+
+  <div id="customCityBox" class="panel-box" style="display:none">
+    <label for="customCityName">城市名称</label>
+    <input id="customCityName" type="text" placeholder="例如：温州、淄博" />
+    <p class="hint">填写您所在城市名称，下方社平月工资可填当地人社最新公布值</p>
+    <div class="btn-row">
+      <button type="button" id="saveCustomCityBtn" class="btn-secondary">保存到我的城市</button>
+      <button type="button" id="deleteCustomCityBtn" class="btn-danger" style="display:none">删除此城市</button>
+    </div>
+  </div>
+
   <label for="avgWage">社平月工资（元）</label>
   <input id="avgWage" type="number" min="0" step="0.01" value="15701.08" />
-  <p class="hint">选择城市后自动填入参考值，可手动修改为当地最新公布数据</p>
+  <p class="hint">选择城市后自动填入参考值；无对应城市可选「自定义输入」，或直接修改此数值</p>
   <p class="meta" id="wageInfo"></p>
 
   <label for="annualIncome">年收入（元）</label>
@@ -322,32 +351,126 @@
       return { dailyWage, items, total };
     }
 
-    let cities = [];
+    let presetCities = [];
+    let customCities = [];
+    const CUSTOM_STORAGE_KEY = "severance-calc-custom-cities";
+    const CUSTOM_OPTION_ID = "__custom__";
+
+    function loadCustomCities() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function persistCustomCities() {
+      localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customCities));
+    }
+
+    function renderCitySelect(preferredId) {
+      const sel = document.getElementById("city");
+      const current = preferredId || sel.value;
+      const groups = [
+        { label: "参考城市", items: presetCities },
+        { label: "我的城市", items: customCities },
+      ];
+
+      let html = "";
+      for (const group of groups) {
+        if (!group.items.length) continue;
+        html += `<optgroup label="${group.label}">`;
+        html += group.items
+          .map((c) => `<option value="${c.id}">${c.name}</option>`)
+          .join("");
+        html += "</optgroup>";
+      }
+      html += `<optgroup label="其他"><option value="${CUSTOM_OPTION_ID}">自定义输入…</option></optgroup>`;
+      sel.innerHTML = html;
+
+      const validIds = new Set([
+        ...presetCities.map((c) => c.id),
+        ...customCities.map((c) => c.id),
+        CUSTOM_OPTION_ID,
+      ]);
+      sel.value = validIds.has(current) ? current : presetCities[0]?.id || CUSTOM_OPTION_ID;
+      syncCustomCityPanel();
+    }
+
+    function isCustomInputMode() {
+      return document.getElementById("city").value === CUSTOM_OPTION_ID;
+    }
+
+    function isSavedCustomCity(id) {
+      return id.startsWith("custom:");
+    }
+
+    function currentCity() {
+      const id = document.getElementById("city").value;
+      if (id === CUSTOM_OPTION_ID) {
+        const name = document.getElementById("customCityName").value.trim() || "自定义";
+        const avg = parseFloat(document.getElementById("avgWage").value);
+        return {
+          id: CUSTOM_OPTION_ID,
+          name,
+          avg_monthly_wage: Number.isFinite(avg) ? avg : null,
+          source_note: "用户自定义社平月工资，请以当地人社最新公布数据为准",
+        };
+      }
+      return (
+        customCities.find((c) => c.id === id) ||
+        presetCities.find((c) => c.id === id) ||
+        null
+      );
+    }
+
+    function syncCustomCityPanel() {
+      const id = document.getElementById("city").value;
+      const box = document.getElementById("customCityBox");
+      const deleteBtn = document.getElementById("deleteCustomCityBtn");
+      const showCustom = id === CUSTOM_OPTION_ID || isSavedCustomCity(id);
+      box.style.display = showCustom ? "block" : "none";
+      deleteBtn.style.display = isSavedCustomCity(id) ? "block" : "none";
+
+      if (id === CUSTOM_OPTION_ID) {
+        document.getElementById("customCityName").value = "";
+        return;
+      }
+      if (isSavedCustomCity(id)) {
+        const saved = customCities.find((c) => c.id === id);
+        if (saved) document.getElementById("customCityName").value = saved.name;
+      }
+    }
 
     async function loadCities() {
       for (const url of ["./cities.json", "../cities.json"]) {
         try {
           const res = await fetch(url);
           if (!res.ok) continue;
-          cities = await res.json();
+          presetCities = await res.json();
+          customCities = loadCustomCities();
           const sel = document.getElementById("city");
-          sel.innerHTML = cities.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
-          sel.addEventListener("change", updateWageInfo);
+          sel.onchange = updateWageInfo;
+          renderCitySelect(presetCities[0]?.id || CUSTOM_OPTION_ID);
           updateWageInfo();
           return;
         } catch (_) {}
       }
-      setStatus("无法加载城市数据。", true);
-    }
-
-    function currentCity() {
-      return cities.find((c) => c.id === document.getElementById("city").value);
+      presetCities = [];
+      customCities = loadCustomCities();
+      renderCitySelect(CUSTOM_OPTION_ID);
+      setStatus("无法加载参考城市数据，请使用自定义输入。", true);
     }
 
     function updateWageInfo() {
+      syncCustomCityPanel();
       const c = currentCity();
       if (!c) return;
-      document.getElementById("avgWage").value = c.avg_monthly_wage;
+      if (document.getElementById("city").value !== CUSTOM_OPTION_ID && c.avg_monthly_wage) {
+        document.getElementById("avgWage").value = c.avg_monthly_wage;
+      }
       refreshCapDisplay();
     }
 
@@ -356,10 +479,53 @@
       const avg = parseFloat(document.getElementById("avgWage").value);
       const el = document.getElementById("wageInfo");
       if (!Number.isFinite(avg) || avg <= 0) {
-        el.innerHTML = c ? `<span class="cap">三倍上限：—</span><br><span style="color:#888">${c.source_note}</span>` : "三倍上限：—";
+        el.innerHTML = c
+          ? `<span class="cap">三倍上限：—</span><br><span style="color:#888">${c.source_note || ""}</span>`
+          : "三倍上限：—";
         return;
       }
-      el.innerHTML = `<span class="cap">三倍上限：${fmt(avg * 3)} 元/月</span>` + (c ? `<br><span style="color:#888">${c.source_note}</span>` : "");
+      const note = c?.source_note || "用户自定义数据，请以当地人社最新公布值为准";
+      el.innerHTML = `<span class="cap">三倍上限：${fmt(avg * 3)} 元/月</span><br><span style="color:#888">${note}</span>`;
+    }
+
+    function saveCustomCity() {
+      const name = document.getElementById("customCityName").value.trim();
+      const avgWage = parseFloat(document.getElementById("avgWage").value);
+      if (!name) return setStatus("请填写城市名称后再保存。", true);
+      if (!Number.isFinite(avgWage) || avgWage <= 0) return setStatus("请填写有效的社平月工资。", true);
+
+      const selectedId = document.getElementById("city").value;
+      let savedId = selectedId;
+      if (selectedId === CUSTOM_OPTION_ID || !isSavedCustomCity(selectedId)) {
+        savedId = `custom:${Date.now()}`;
+        customCities.push({
+          id: savedId,
+          name,
+          avg_monthly_wage: avgWage,
+          source_note: "我的城市：用户保存的社平月工资，可随时在下拉框中重新选择",
+        });
+      } else {
+        const saved = customCities.find((c) => c.id === selectedId);
+        if (!saved) return setStatus("未找到要更新的城市。", true);
+        saved.name = name;
+        saved.avg_monthly_wage = avgWage;
+      }
+
+      persistCustomCities();
+      renderCitySelect(savedId);
+      updateWageInfo();
+      setStatus(`已保存「${name}」，下次可直接从「我的城市」选择。`);
+    }
+
+    function deleteCustomCity() {
+      const selectedId = document.getElementById("city").value;
+      if (!isSavedCustomCity(selectedId)) return;
+      const saved = customCities.find((c) => c.id === selectedId);
+      customCities = customCities.filter((c) => c.id !== selectedId);
+      persistCustomCities();
+      renderCitySelect(presetCities[0]?.id || CUSTOM_OPTION_ID);
+      updateWageInfo();
+      setStatus(saved ? `已删除「${saved.name}」。` : "已删除自定义城市。");
     }
 
     function setStatus(msg, isError) {
@@ -512,7 +678,7 @@
       const years = parseFloat(document.getElementById("years").value);
       const avgWage = parseFloat(document.getElementById("avgWage").value);
 
-      if (!c) return setStatus("请选择城市。", true);
+      if (!c) return setStatus("请选择或填写城市。", true);
       if (!Number.isFinite(avgWage) || avgWage <= 0) return setStatus("请填写有效的社平月工资。", true);
       if (!Number.isFinite(annualIncome) || annualIncome <= 0) return setStatus("请填写有效的年收入。", true);
       if (!Number.isFinite(years) || years <= 0) return setStatus("请填写有效的工作年限。", true);
@@ -624,6 +790,8 @@
 
     document.getElementById("avgWage").addEventListener("input", refreshCapDisplay);
     document.getElementById("leavePriorYearIncome").addEventListener("input", refreshLeaveDailyWage);
+    document.getElementById("saveCustomCityBtn").addEventListener("click", saveCustomCity);
+    document.getElementById("deleteCustomCityBtn").addEventListener("click", deleteCustomCity);
     document.getElementById("calcBtn").addEventListener("click", runCalc);
     document.getElementById("saveImageBtn").addEventListener("click", saveResultAsImage);
     loadCities().then(() => refreshLeaveDailyWage());

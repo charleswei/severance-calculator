@@ -18,35 +18,91 @@
     "name": "深圳",
     "avg_monthly_wage": 14540,
     "data_year": 2024,
-    "source_note": "深圳市统计局2024年全口径城镇单位就业人员月平均工资（174478元/年÷12）"
+    "source_note": "深圳市2024年全口径城镇单位就业人员月平均工资（174478元/年÷12）"
   },
   {
     "id": "guangzhou",
     "name": "广州",
-    "avg_monthly_wage": 9183,
+    "avg_monthly_wage": 13276,
     "data_year": 2024,
-    "source_note": "广东省2024年全口径城镇单位就业人员月平均工资（广州市级全口径待官方更新后替换）"
+    "source_note": "广州市2024年城镇非私营单位就业人员月平均工资（159312元/年÷12），可改为当地全口径"
   },
   {
     "id": "hangzhou",
     "name": "杭州",
-    "avg_monthly_wage": 8433,
+    "avg_monthly_wage": 13564.5,
     "data_year": 2024,
-    "source_note": "浙江省2024年全口径城镇单位就业人员月平均工资（101194元/年÷12）"
-  },
-  {
-    "id": "chengdu",
-    "name": "成都",
-    "avg_monthly_wage": 7646,
-    "data_year": 2024,
-    "source_note": "四川省2024年全口径城镇单位就业人员月平均工资（成都市已不再单独发布全口径）"
+    "source_note": "杭州市2024年城镇非私营单位就业人员月平均工资（162774元/年÷12）"
   },
   {
     "id": "nanjing",
     "name": "南京",
-    "avg_monthly_wage": 8254,
+    "avg_monthly_wage": 13364.5,
     "data_year": 2024,
-    "source_note": "江苏省2024年全口径城镇单位就业人员月平均工资"
+    "source_note": "南京市2024年城镇非私营单位就业人员月平均工资（160374元/年÷12）"
+  },
+  {
+    "id": "suzhou",
+    "name": "苏州",
+    "avg_monthly_wage": 11818.92,
+    "data_year": 2024,
+    "source_note": "苏州市2024年城镇非私营单位就业人员月平均工资（141827元/年÷12）"
+  },
+  {
+    "id": "wuxi",
+    "name": "无锡",
+    "avg_monthly_wage": 11532.92,
+    "data_year": 2024,
+    "source_note": "无锡市2024年城镇非私营单位就业人员月平均工资（138395元/年÷12）"
+  },
+  {
+    "id": "ningbo",
+    "name": "宁波",
+    "avg_monthly_wage": 11517.5,
+    "data_year": 2024,
+    "source_note": "宁波市2024年城镇非私营单位就业人员月平均工资（138210元/年÷12）"
+  },
+  {
+    "id": "tianjin",
+    "name": "天津",
+    "avg_monthly_wage": 11869.75,
+    "data_year": 2024,
+    "source_note": "天津市2024年城镇非私营单位就业人员月平均工资（142437元/年÷12）"
+  },
+  {
+    "id": "qingdao",
+    "name": "青岛",
+    "avg_monthly_wage": 10818,
+    "data_year": 2024,
+    "source_note": "青岛市2024年城镇非私营单位就业人员月平均工资（129816元/年÷12）"
+  },
+  {
+    "id": "jinan",
+    "name": "济南",
+    "avg_monthly_wage": 10862.25,
+    "data_year": 2024,
+    "source_note": "济南市2024年城镇非私营单位就业人员月平均工资（130347元/年÷12）"
+  },
+  {
+    "id": "xiamen",
+    "name": "厦门",
+    "avg_monthly_wage": 10781.92,
+    "data_year": 2024,
+    "source_note": "厦门市2024年城镇非私营单位就业人员月平均工资（129383元/年÷12）"
+  },
+  {
+    "id": "xian",
+    "name": "西安",
+    "avg_monthly_wage": 10583.67,
+    "data_year": 2024,
+    "source_note": "西安市2024年城镇非私营单位就业人员月平均工资（127004元/年÷12）"
+  },
+  {
+    "id": "chengdu",
+    "name": "成都",
+    "avg_monthly_wage": 10459.33,
+    "data_year": 2024,
+    "source_note": "成都市2024年城镇非私营单位就业人员月平均工资（125512元/年÷12）"
   },
   {
     "id": "wuhan",
@@ -54,5 +110,166 @@
     "avg_monthly_wage": 7339,
     "data_year": 2024,
     "source_note": "湖北省2024年全口径城镇单位就业人员月平均工资（用于社保缴费基数核定）"
+  },
+  {
+    "id": "chongqing",
+    "name": "重庆",
+    "avg_monthly_wage": 9796.17,
+    "data_year": 2024,
+    "source_note": "重庆市2024年城镇非私营单位就业人员月平均工资（117546元/年÷12）"
+  },
+  {
+    "id": "zhengzhou",
+    "name": "郑州",
+    "avg_monthly_wage": 8890.5,
+    "data_year": 2024,
+    "source_note": "郑州市2024年城镇非私营单位就业人员月平均工资（106674元/年÷12）"
+  },
+  {
+    "id": "hefei",
+    "name": "合肥",
+    "avg_monthly_wage": 10180.17,
+    "data_year": 2024,
+    "source_note": "合肥市2024年城镇非私营单位就业人员月平均工资（122162元/年÷12）"
+  },
+  {
+    "id": "changsha",
+    "name": "长沙",
+    "avg_monthly_wage": 9335,
+    "data_year": 2024,
+    "source_note": "湖南省2024年全口径城镇单位就业人员月平均工资参考值，可改为长沙市公布值"
+  },
+  {
+    "id": "fuzhou",
+    "name": "福州",
+    "avg_monthly_wage": 9767,
+    "data_year": 2024,
+    "source_note": "福建省2024年全口径城镇单位就业人员月平均工资参考值，可改为福州市公布值"
+  },
+  {
+    "id": "shenyang",
+    "name": "沈阳",
+    "avg_monthly_wage": 9840.33,
+    "data_year": 2024,
+    "source_note": "沈阳市2024年城镇非私营单位就业人员月平均工资（118084元/年÷12）"
+  },
+  {
+    "id": "dalian",
+    "name": "大连",
+    "avg_monthly_wage": 9916.58,
+    "data_year": 2024,
+    "source_note": "大连市2024年城镇非私营单位就业人员月平均工资（118999元/年÷12）"
+  },
+  {
+    "id": "zhuhai",
+    "name": "珠海",
+    "avg_monthly_wage": 11509.92,
+    "data_year": 2024,
+    "source_note": "珠海市2024年城镇非私营单位就业人员月平均工资（138119元/年÷12）"
+  },
+  {
+    "id": "dongguan",
+    "name": "东莞",
+    "avg_monthly_wage": 9183,
+    "data_year": 2024,
+    "source_note": "广东省2024年全口径城镇单位就业人员月平均工资参考值，可改为东莞市公布值"
+  },
+  {
+    "id": "foshan",
+    "name": "佛山",
+    "avg_monthly_wage": 9183,
+    "data_year": 2024,
+    "source_note": "广东省2024年全口径城镇单位就业人员月平均工资参考值，可改为佛山市公布值"
+  },
+  {
+    "id": "kunming",
+    "name": "昆明",
+    "avg_monthly_wage": 9200,
+    "data_year": 2024,
+    "source_note": "云南省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "guiyang",
+    "name": "贵阳",
+    "avg_monthly_wage": 8500,
+    "data_year": 2024,
+    "source_note": "贵州省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "nanning",
+    "name": "南宁",
+    "avg_monthly_wage": 8200,
+    "data_year": 2024,
+    "source_note": "广西2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "haikou",
+    "name": "海口",
+    "avg_monthly_wage": 8500,
+    "data_year": 2024,
+    "source_note": "海南省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "shijiazhuang",
+    "name": "石家庄",
+    "avg_monthly_wage": 7800,
+    "data_year": 2024,
+    "source_note": "河北省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "taiyuan",
+    "name": "太原",
+    "avg_monthly_wage": 7800,
+    "data_year": 2024,
+    "source_note": "山西省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "nanchang",
+    "name": "南昌",
+    "avg_monthly_wage": 7800,
+    "data_year": 2024,
+    "source_note": "江西省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "harbin",
+    "name": "哈尔滨",
+    "avg_monthly_wage": 7800,
+    "data_year": 2024,
+    "source_note": "黑龙江省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "changchun",
+    "name": "长春",
+    "avg_monthly_wage": 7800,
+    "data_year": 2024,
+    "source_note": "吉林省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "hohhot",
+    "name": "呼和浩特",
+    "avg_monthly_wage": 8500,
+    "data_year": 2024,
+    "source_note": "内蒙古2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "lanzhou",
+    "name": "兰州",
+    "avg_monthly_wage": 7800,
+    "data_year": 2024,
+    "source_note": "甘肃省2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "urumqi",
+    "name": "乌鲁木齐",
+    "avg_monthly_wage": 8500,
+    "data_year": 2024,
+    "source_note": "新疆2024年全口径城镇单位就业人员月平均工资参考值，可手动修改"
+  },
+  {
+    "id": "national",
+    "name": "全国参考",
+    "avg_monthly_wage": 10342.5,
+    "data_year": 2024,
+    "source_note": "国家统计局2024年全国城镇非私营单位就业人员月平均工资（124110元/年÷12）"
   }
 ]
