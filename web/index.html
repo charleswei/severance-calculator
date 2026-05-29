@@ -162,8 +162,22 @@
     let cities = [];
 
     async function loadCities() {
-      const res = await fetch("../cities.json");
-      cities = await res.json();
+      let loaded = false;
+      for (const url of ["./cities.json", "../cities.json"]) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          cities = await res.json();
+          loaded = true;
+          break;
+        } catch (_) {
+          /* try next path */
+        }
+      }
+      if (!loaded) {
+        setStatus("无法加载城市数据。", true);
+        return;
+      }
       const sel = document.getElementById("city");
       sel.innerHTML = cities
         .map((c) => `<option value="${c.id}">${c.name}</option>`)
@@ -320,7 +334,7 @@
     });
 
     loadCities().catch(() => {
-      setStatus("无法加载城市数据，请通过 ./open_web.sh 启动本地服务后访问。", true);
+      setStatus("无法加载城市数据，请检查网络或刷新页面。", true);
     });
   </script>
 </body>

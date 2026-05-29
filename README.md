@@ -4,7 +4,17 @@
 
 ## 运行方式（无需 Homebrew）
 
-### 方式一：浏览器版（推荐，无需 Tk）
+### 在线版（GitHub Pages）
+
+推送至 GitHub 并开启 Pages 后，可通过浏览器直接使用（无需安装）：
+
+```
+https://<你的GitHub用户名>.github.io/severance-calculator/
+```
+
+首次部署见下文 [GitHub 部署](#github-部署)。
+
+### 方式一：浏览器版（本地，推荐）
 
 ```bash
 cd ~/Projects/severance-calculator
@@ -131,3 +141,42 @@ python3 -m unittest test_calculator.py -v
 ## 免责声明
 
 本程序按公开统计数据与通用法定公式估算，不构成法律意见。各地社平工资每年调整，请以当地人社、统计局最新公布为准。
+
+## GitHub 部署
+
+### 1. 在 GitHub 创建仓库
+
+1. 打开 https://github.com/new
+2. Repository name：`severance-calculator`
+3. 选 **Public**（免费 Pages 需要）
+4. **不要**勾选 “Add a README”
+5. 点 **Create repository**
+
+### 2. 推送代码到 GitHub
+
+```bash
+cd ~/Projects/severance-calculator
+git remote add github git@github.com:charleswei2008/severance-calculator.git
+# 若无 SSH，改用 HTTPS：
+# git remote add github https://github.com/charleswei2008/severance-calculator.git
+
+git push -u github main
+```
+
+（GitLab 仍保留为 `origin`，GitHub 用 `github` 远程名，两个平台可同时存在。）
+
+### 3. 开启 GitHub Pages
+
+1. 仓库 → **Settings → Pages**
+2. **Build and deployment → Source** 选 **GitHub Actions**
+3. 推送后打开 **Actions** 标签，等 `CI and Pages` 工作流变绿
+
+### 4. 验证
+
+| 位置 | 说明 |
+|------|------|
+| **Actions** | `test` 与 `deploy` 均应成功 |
+| **Settings → Pages** | 显示站点 URL |
+| 站点本身 | 选城市、改社平、勾选 +N 后计算 |
+
+推送 `main` 分支后，每次提交会自动跑测试并更新在线版。
