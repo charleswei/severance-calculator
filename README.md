@@ -53,10 +53,6 @@ brew install python-tk@3.12
 
 未安装 Homebrew 时，可从 [python.org](https://www.python.org/downloads/) 安装官方 Python（自带新版 Tk），再用其 `python3` 运行 `app.py`。
 
-## 其他工具
-
-- **[Gmail 自动转发](tools/email-forwarder/README.md)** — 在 Gmail 网页中按日期范围逐封转发邮件到指定地址（独立 Python 虚拟环境，与计算器无关）。
-
 ### 安装 Homebrew（可选）
 
 ```bash
