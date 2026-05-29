@@ -2,14 +2,58 @@
 
 基于《劳动合同法》第 47 条的经济补偿金（俗称「N」）桌面计算工具。选择城市后自动带入当地社平月工资，输入月收入与工作年限即可估算赔偿总额。
 
-## 运行方式
+## 运行方式（无需 Homebrew）
 
-需要 Python 3.10+（macOS 通常已自带 Python 3）。
+### 方式一：浏览器版（推荐，无需 Tk）
 
 ```bash
 cd ~/Projects/severance-calculator
-python3 app.py
+chmod +x open_web.sh calc.sh
+./open_web.sh
 ```
+
+会自动打开浏览器。若未自动打开，请访问终端里显示的地址（默认 http://127.0.0.1:8765/web/index.html）。
+
+### 方式二：命令行
+
+```bash
+# 交互输入
+./calc.sh
+
+# 一行算完：城市 月收入 年限 [社平月工资]
+./calc.sh 北京 10000 10 15701
+```
+
+社平月工资为可选第 4 个参数；不传则使用 `cities.json` 中的参考值。交互模式下会提示输入，回车沿用默认值。
+
+或：
+
+```bash
+python3 app.py --cli 北京 10000 10
+```
+
+### 方式三：桌面窗口（需较新的 Tk）
+
+系统自带的 `/usr/bin/python3` 在 macOS 上 Tk 过旧，按钮常无响应。若已安装 Homebrew：
+
+```bash
+brew install python-tk@3.12
+./run.sh
+```
+
+未安装 Homebrew 时，可从 [python.org](https://www.python.org/downloads/) 安装官方 Python（自带新版 Tk），再用其 `python3` 运行 `app.py`。
+
+## 其他工具
+
+- **[Gmail 自动转发](tools/email-forwarder/README.md)** — 在 Gmail 网页中按日期范围逐封转发邮件到指定地址（独立 Python 虚拟环境，与计算器无关）。
+
+### 安装 Homebrew（可选）
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+安装后按终端提示把 `brew` 加入 PATH，再执行 `brew install python-tk@3.12`。
 
 ## 使用步骤
 
@@ -28,6 +72,18 @@ python3 app.py
 | 月收入 > 3S | 3S × min(工作年限, 12) |
 
 **说明：** 仅当月收入**严格大于**三倍社平时才触发封顶；等于三倍时仍按实际月收入计算。
+
+### 公司额外 +N（可选）
+
+勾选「公司有额外 +N 补偿政策」后：
+
+| 项目 | 公式 |
+|------|------|
+| 法定 N | 见上表 |
+| 公司 +N | 全年工资总额 ÷ 12 × N |
+| 合计 | N + +N |
+
+示例：全年工资 120,000 元、+3 政策 → 120,000 ÷ 12 × 3 = **30,000 元**。
 
 ## 城市数据
 
