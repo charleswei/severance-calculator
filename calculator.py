@@ -55,8 +55,13 @@ def daily_wage_from_monthly(monthly_income: float) -> float:
     return monthly_income / MONTHLY_PAID_DAYS
 
 
-def daily_wage_from_annual(annual_income: float) -> float:
-    return annual_income / ANNUAL_PAID_DAYS
+def daily_wage_from_prior_year_cash_total(prior_year_total: float) -> float:
+    """上年度全部现金收入折算日工资。
+
+    依据《关于职工全年月平均工作时间和工资折算问题的通知》，年计薪天数250天。
+    日工资 = 上一年度现金收入总额 ÷ 250。
+    """
+    return prior_year_total / ANNUAL_PAID_DAYS
 
 
 def calc_compensation(
@@ -82,33 +87,37 @@ def calc_compensation(
     )
 
 
-def calc_bonus(annual_income: float, bonus_months: float) -> BonusResult:
-    """公司额外 +N：全年工资总额 ÷ 12 × N。"""
-    monthly_from_annual = annual_income / 12
-    total = monthly_from_annual * bonus_months
+def calc_bonus_from_monthly(monthly_income: float, bonus_months: float) -> BonusResult:
+    """公司额外 +N：以月收入为基数，月收入 × N。"""
+    total = monthly_income * bonus_months
     return BonusResult(
-        annual_income=annual_income,
+        annual_income=monthly_income * 12,
         bonus_months=bonus_months,
-        monthly_from_annual=monthly_from_annual,
+        monthly_from_annual=monthly_income,
         total=total,
     )
 
 
+def calc_bonus(annual_income: float, bonus_months: float) -> BonusResult:
+    """兼容旧接口：全年工资总额 ÷ 12 × N。"""
+    return calc_bonus_from_monthly(annual_income / 12, bonus_months)
+
+
 def calc_statutory_annual_leave_unused(
-    days: float, daily_wage: float
+    days: float, daily_wage: float, multiplier: float = 3.0
 ) -> LeaveLineItem:
     """未休法定带薪年休假。
 
-    《企业职工带薪年休假实施办法》第10条：应按日工资收入的300%支付未休年休假工资报酬。
+    《企业职工带薪年休假实施办法》第10条：法定标准为日工资300%。
+    公司与员工协商延期离职时，可按约定倍数折算（本工具支持1/2/3倍选择）。
     """
-    multiplier = 3.0
     return LeaveLineItem(
         category="statutory_annual",
         days=days,
         daily_wage=daily_wage,
         multiplier=multiplier,
         total=days * daily_wage * multiplier,
-        legal_note="《年休假办法》第10条：未休法定年休假按日工资300%支付",
+        legal_note="《年休假办法》第10条：法定300%；协商延期离职可按约定倍数",
     )
 
 
@@ -126,6 +135,20 @@ def calc_statutory_holiday_work(
         multiplier=multiplier,
         total=days * daily_wage * multiplier,
         legal_note="《劳动法》第44条：法定节假日加班法定最低300%",
+    )
+
+
+def calc_overtime_unused(
+    days: float, daily_wage: float, multiplier: float
+) -> LeaveLineItem:
+    """未休/未调休加班折算（休息日、延时等，按所选倍数估算）。"""
+    return LeaveLineItem(
+        category="overtime",
+        days=days,
+        daily_wage=daily_wage,
+        multiplier=multiplier,
+        total=days * daily_wage * multiplier,
+        legal_note="《劳动法》第44条：延时150%、休息日200%、法定假日300%，按协商倍数估算",
     )
 
 
@@ -147,14 +170,20 @@ def calc_leave_compensation(
     daily_wage: float,
     *,
     statutory_annual_days: float | None = None,
+    statutory_annual_multiplier: float | None = None,
     statutory_holiday_days: float | None = None,
     statutory_holiday_multiplier: float | None = None,
     welfare_annual_days: float | None = None,
     welfare_annual_multiplier: float | None = None,
+    overtime_days: float | None = None,
+    overtime_multiplier: float | None = None,
 ) -> LeaveCompResult:
     items: list[LeaveLineItem] = []
     if statutory_annual_days is not None and statutory_annual_days > 0:
-        items.append(calc_statutory_annual_leave_unused(statutory_annual_days, daily_wage))
+        mult = statutory_annual_multiplier if statutory_annual_multiplier is not None else 3.0
+        items.append(
+            calc_statutory_annual_leave_unused(statutory_annual_days, daily_wage, mult)
+        )
     if (
         statutory_holiday_days is not None
         and statutory_holiday_days > 0
@@ -175,6 +204,12 @@ def calc_leave_compensation(
                 welfare_annual_days, daily_wage, welfare_annual_multiplier
             )
         )
+    if (
+        overtime_days is not None
+        and overtime_days > 0
+        and overtime_multiplier is not None
+    ):
+        items.append(calc_overtime_unused(overtime_days, daily_wage, overtime_multiplier))
     total = sum(i.total for i in items)
     return LeaveCompResult(daily_wage=daily_wage, items=tuple(items), total=total)
 
@@ -185,13 +220,12 @@ def calc_package(
     years: float,
     *,
     bonus_months: float | None = None,
-    annual_income: float | None = None,
     leave: LeaveCompResult | None = None,
 ) -> PackageResult:
     statutory = calc_compensation(avg_monthly_wage, income, years)
     bonus: BonusResult | None = None
-    if bonus_months is not None and annual_income is not None:
-        bonus = calc_bonus(annual_income, bonus_months)
+    if bonus_months is not None:
+        bonus = calc_bonus_from_monthly(income, bonus_months)
     leave_total = leave.total if leave else 0.0
     bonus_total = bonus.total if bonus else 0.0
     grand_total = statutory.total + bonus_total + leave_total

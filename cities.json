@@ -2,9 +2,9 @@
   {
     "id": "beijing",
     "name": "北京",
-    "avg_monthly_wage": 11937,
-    "data_year": 2024,
-    "source_note": "北京市人社局公布的2024年度全口径城镇单位就业人员月平均工资"
+    "avg_monthly_wage": 15701.08,
+    "data_year": 2025,
+    "source_note": "北京市2025年度经济补偿封顶口径月平均工资15701.08元（三倍上限47103.24元），可手动修改"
   },
   {
     "id": "shanghai",

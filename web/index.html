@@ -8,13 +8,13 @@
     * { box-sizing: border-box; }
     body {
       font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       padding: 24px 20px 40px;
       background: #f5f7fa;
       color: #1a1a1a;
     }
-    h1 { font-size: 1.35rem; margin: 0 0 20px; }
+    h1 { font-size: 1.35rem; margin: 0 0 16px; }
     label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 0.9rem; }
     select, input, button {
       width: 100%;
@@ -24,28 +24,52 @@
       border: 1px solid #c5cdd8;
     }
     select:focus, input:focus { outline: 2px solid #0052cc; border-color: #0052cc; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1;
+      margin: 0;
+      padding: 10px;
+      background: #e8ecf2;
+      color: #333;
+      border: 1px solid #c5cdd8;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #0052cc; color: #fff; border-color: #0052cc; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
     .meta { font-size: 0.85rem; color: #555; margin: 8px 0 0; line-height: 1.5; }
     .meta .cap { color: #003d99; font-weight: 600; }
     .hint { font-size: 0.8rem; color: #888; margin: 4px 0 0; }
-    .bonus-box {
+    .panel-box {
       margin-top: 8px;
       padding: 12px;
       background: #fff;
       border: 1px solid #dde3ea;
       border-radius: 8px;
     }
-    .bonus-box.disabled { opacity: 0.55; }
-    .bonus-box.disabled input { pointer-events: none; }
+    .panel-box.disabled { opacity: 0.55; }
+    .panel-box.disabled input:not([type="checkbox"]):not([type="radio"]) { pointer-events: none; }
+    .panel-box.disabled .radio-row input { pointer-events: none; }
     .check-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin: 16px 0 8px;
+      margin: 12px 0 8px;
       font-weight: 600;
     }
     .check-row input { width: auto; margin: 0; }
+    .radio-row {
+      display: flex;
+      gap: 16px;
+      margin: 8px 0 12px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .radio-row label { display: flex; align-items: center; gap: 4px; font-weight: 500; margin: 0; }
+    .radio-row input { width: auto; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    button {
+    #calcBtn {
       margin-top: 20px;
       background: #0052cc;
       color: #fff;
@@ -54,29 +78,57 @@
       cursor: pointer;
       padding: 14px;
     }
-    button:hover { background: #0041a3; }
-    button:active { transform: scale(0.99); }
-    #summary {
-      margin-top: 16px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #003d99;
-      min-height: 1.5em;
-    }
-    #result {
-      margin-top: 12px;
+    #calcBtn:hover { background: #0041a3; }
+    #status { margin-top: 10px; font-size: 0.9rem; color: #666; }
+    #status.error { color: #c00; }
+    #resultSection { display: none; margin-top: 16px; }
+    #resultSection.visible { display: block; }
+    #resultCard {
       background: #fff;
       border: 1px solid #dde3ea;
       border-radius: 8px;
-      padding: 14px;
+      overflow: hidden;
+    }
+    #resultCardHeader {
+      padding: 14px 14px 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+    #summary {
+      margin: 0;
+      padding: 10px 14px 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #003d99;
+    }
+    #result {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      padding: 12px 14px 14px;
       white-space: pre-wrap;
       font-family: Menlo, Monaco, monospace;
       font-size: 0.85rem;
       line-height: 1.55;
-      min-height: 120px;
+      min-height: 0;
     }
-    #status { margin-top: 10px; font-size: 0.9rem; color: #666; }
-    #status.error { color: #c00; }
+    #resultCardFoot {
+      padding: 0 14px 12px;
+      font-size: 0.75rem;
+      color: #888;
+      line-height: 1.4;
+    }
+    #saveImageBtn {
+      margin-top: 12px;
+      background: #fff;
+      color: #0052cc;
+      border: 1px solid #0052cc;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 12px;
+    }
+    #saveImageBtn:hover { background: #eef4ff; }
     .foot { margin-top: 20px; font-size: 0.75rem; color: #888; }
   </style>
 </head>
@@ -86,41 +138,123 @@
   <label for="city">选择城市</label>
   <select id="city"></select>
   <label for="avgWage">社平月工资（元）</label>
-  <input id="avgWage" type="number" min="0" step="1" />
+  <input id="avgWage" type="number" min="0" step="0.01" value="15701.08" />
   <p class="hint">选择城市后自动填入参考值，可手动修改为当地最新公布数据</p>
   <p class="meta" id="wageInfo"></p>
 
-  <label for="income">月收入（元）</label>
-  <input id="income" type="number" min="0" step="100" value="10000" />
+  <label for="annualIncome">年收入（元）</label>
+  <input id="annualIncome" type="number" min="0" step="1000" value="500000" />
+  <p class="hint">用于离职赔偿 N 及 +N（月均 = 年收入 ÷ 12）；假期补偿见「假期补偿」页</p>
 
-  <label for="years">工作年限（年）</label>
-  <input id="years" type="number" min="0" step="0.5" value="10" />
-
-  <label class="check-row">
-    <input id="bonusEnabled" type="checkbox" />
-    公司有额外 +N 补偿政策（如 +1、+3）
-  </label>
-  <div id="bonusBox" class="bonus-box disabled">
-    <div class="row2">
-      <div>
-        <label for="bonusMonths">+N 月数</label>
-        <input id="bonusMonths" type="number" min="0" step="0.5" value="3" />
-      </div>
-      <div></div>
-    </div>
-    <label for="annualIncome">全年工资总额（元）</label>
-    <input id="annualIncome" type="number" min="0" step="1000" value="120000" />
-    <p class="hint">公式：全年工资总额 ÷ 12 × N（例：120000、+3 → 30000 元）</p>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="severance">离职赔偿</button>
+    <button type="button" class="tab-btn" data-tab="leave">假期补偿</button>
   </div>
 
-  <button type="button" id="calcBtn">计算赔偿金</button>
-  <p id="status"></p>
-  <div id="summary"></div>
-  <pre id="result"></pre>
+  <div id="tab-severance" class="tab-panel active">
+    <label for="years">工作年限（年）</label>
+    <input id="years" type="number" min="0" step="0.5" value="10" />
 
-  <p class="foot">仅供参考，以当地人社最新公布数据及具体案情为准。</p>
+    <label class="check-row">
+      <input id="bonusEnabled" type="checkbox" />
+      公司有额外 +N 补偿政策（如 +1、+3）
+    </label>
+    <div id="bonusBox" class="panel-box disabled">
+      <label for="bonusMonths">+N 月数</label>
+      <input id="bonusMonths" type="number" min="0" step="0.5" value="3" />
+      <p class="hint">公式：年收入 ÷ 12 × N（例：年收入 500000、+3 → 125000 元）</p>
+    </div>
+  </div>
+
+  <div id="tab-leave" class="tab-panel">
+    <label for="leavePriorYearIncome">上一年度现金收入总额（元）</label>
+    <input id="leavePriorYearIncome" type="number" min="0" step="1000" value="500000" />
+    <p class="hint">含工资、奖金、津贴、补贴等全部现金收入；假期日工资 = 总额 ÷ 250（年计薪天数）</p>
+    <p class="meta" id="leaveDailyWageInfo"></p>
+
+    <label class="check-row">
+      <input id="statutoryAnnualEnabled" type="checkbox" />
+      有未休法定带薪年休假
+    </label>
+    <div id="statutoryAnnualBox" class="panel-box disabled">
+      <label for="statutoryAnnualDays">未休法定年假天数</label>
+      <input id="statutoryAnnualDays" type="number" min="0" step="0.5" value="5" />
+      <p class="hint">《年休假办法》第10条法定300%；公司同意延期离职时可按协商倍数</p>
+      <div class="radio-row">
+        <span style="font-weight:600">补偿倍数：</span>
+        <label><input type="radio" name="statutoryAnnualMult" value="1" />1倍</label>
+        <label><input type="radio" name="statutoryAnnualMult" value="2" />2倍</label>
+        <label><input type="radio" name="statutoryAnnualMult" value="3" checked />3倍</label>
+      </div>
+    </div>
+
+    <label class="check-row">
+      <input id="statutoryHolidayEnabled" type="checkbox" />
+      有法定节假日加班（未安排补休）
+    </label>
+    <div id="statutoryHolidayBox" class="panel-box disabled">
+      <label for="statutoryHolidayDays">法定节假日加班天数</label>
+      <input id="statutoryHolidayDays" type="number" min="0" step="0.5" value="1" />
+      <p class="hint">《劳动法》第44条：法定最低 3 倍</p>
+      <div class="radio-row">
+        <span style="font-weight:600">补偿倍数：</span>
+        <label><input type="radio" name="statutoryHolidayMult" value="1" />1倍</label>
+        <label><input type="radio" name="statutoryHolidayMult" value="2" />2倍</label>
+        <label><input type="radio" name="statutoryHolidayMult" value="3" checked />3倍</label>
+      </div>
+    </div>
+
+    <label class="check-row">
+      <input id="welfareAnnualEnabled" type="checkbox" />
+      有未休福利年假（公司制度）
+    </label>
+    <div id="welfareAnnualBox" class="panel-box disabled">
+      <label for="welfareAnnualDays">未休福利年假天数</label>
+      <input id="welfareAnnualDays" type="number" min="0" step="0.5" value="3" />
+      <p class="hint">按劳动合同/员工手册约定，常见为 1 倍日工资</p>
+      <div class="radio-row">
+        <span style="font-weight:600">补偿倍数：</span>
+        <label><input type="radio" name="welfareAnnualMult" value="1" checked />1倍</label>
+        <label><input type="radio" name="welfareAnnualMult" value="2" />2倍</label>
+        <label><input type="radio" name="welfareAnnualMult" value="3" />3倍</label>
+      </div>
+    </div>
+
+    <label class="check-row">
+      <input id="overtimeEnabled" type="checkbox" />
+      有未休/未调休加班需折算
+    </label>
+    <div id="overtimeBox" class="panel-box disabled">
+      <label for="overtimeDays">加班天数</label>
+      <input id="overtimeDays" type="number" min="0" step="0.5" value="2" />
+      <p class="hint">延时加班通常1.5倍、休息日2倍、法定假日3倍</p>
+      <div class="radio-row">
+        <span style="font-weight:600">补偿倍数：</span>
+        <label><input type="radio" name="overtimeMult" value="1.5" />1.5倍</label>
+        <label><input type="radio" name="overtimeMult" value="2" checked />2倍</label>
+        <label><input type="radio" name="overtimeMult" value="3" />3倍</label>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="calcBtn">计算总包</button>
+  <p id="status"></p>
+
+  <section id="resultSection" aria-label="结算总包结果">
+    <div id="resultCard">
+      <div id="resultCardHeader">离职结算总包</div>
+      <div id="summary"></div>
+      <pre id="result"></pre>
+      <p id="resultCardFoot">仅供参考，以当地人社最新公布数据、劳动合同及具体案情为准。</p>
+    </div>
+    <button type="button" id="saveImageBtn">保存为图片</button>
+  </section>
+
+  <p class="foot">仅供参考，以当地人社最新公布数据、劳动合同及具体案情为准。</p>
 
   <script>
+    const MONTHLY_PAID_DAYS = 21.75;
+    const ANNUAL_PAID_DAYS = 250;
     const fmt = (n) =>
       n.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -132,7 +266,6 @@
           effectiveYears: Math.min(years, 12),
           total: cap * Math.min(years, 12),
           isCapped: true,
-          capMonthly: cap,
         };
       }
       return {
@@ -140,55 +273,75 @@
         effectiveYears: years,
         total: income * years,
         isCapped: false,
-        capMonthly: cap,
       };
     }
 
-    function calcBonus(annualIncome, bonusMonths) {
-      const monthly = annualIncome / 12;
-      return { monthly, total: monthly * bonusMonths, bonusMonths, annualIncome };
+    function calcBonusFromMonthly(monthly, bonusMonths) {
+      return { monthly, total: monthly * bonusMonths, bonusMonths };
     }
 
-    function calcPackage(avgWage, income, years, bonusMonths, annualIncome) {
-      const statutory = calc(avgWage, income, years);
-      let bonus = null;
-      if (bonusMonths != null && annualIncome != null) {
-        bonus = calcBonus(annualIncome, bonusMonths);
+    function calcLeave(dailyWage, opts) {
+      const items = [];
+      if (opts.statutoryAnnualDays > 0) {
+        items.push({
+          title: "未休法定带薪年休假",
+          days: opts.statutoryAnnualDays,
+          mult: opts.statutoryAnnualMult,
+          total: opts.statutoryAnnualDays * dailyWage * opts.statutoryAnnualMult,
+          note: "《年休假办法》第10条；协商延期离职可按所选倍数",
+        });
       }
-      const grandTotal = statutory.total + (bonus ? bonus.total : 0);
-      return { statutory, bonus, grandTotal };
+      if (opts.statutoryHolidayDays > 0) {
+        items.push({
+          title: "法定节假日加班",
+          days: opts.statutoryHolidayDays,
+          mult: opts.statutoryHolidayMult,
+          total: opts.statutoryHolidayDays * dailyWage * opts.statutoryHolidayMult,
+          note: "《劳动法》第44条",
+        });
+      }
+      if (opts.welfareAnnualDays > 0) {
+        items.push({
+          title: "未休福利年假",
+          days: opts.welfareAnnualDays,
+          mult: opts.welfareAnnualMult,
+          total: opts.welfareAnnualDays * dailyWage * opts.welfareAnnualMult,
+          note: "公司制度约定",
+        });
+      }
+      if (opts.overtimeDays > 0) {
+        items.push({
+          title: "未休/未调休加班",
+          days: opts.overtimeDays,
+          mult: opts.overtimeMult,
+          total: opts.overtimeDays * dailyWage * opts.overtimeMult,
+          note: "《劳动法》第44条",
+        });
+      }
+      const total = items.reduce((s, i) => s + i.total, 0);
+      return { dailyWage, items, total };
     }
 
     let cities = [];
 
     async function loadCities() {
-      let loaded = false;
       for (const url of ["./cities.json", "../cities.json"]) {
         try {
           const res = await fetch(url);
           if (!res.ok) continue;
           cities = await res.json();
-          loaded = true;
-          break;
-        } catch (_) {
-          /* try next path */
-        }
+          const sel = document.getElementById("city");
+          sel.innerHTML = cities.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+          sel.addEventListener("change", updateWageInfo);
+          updateWageInfo();
+          return;
+        } catch (_) {}
       }
-      if (!loaded) {
-        setStatus("无法加载城市数据。", true);
-        return;
-      }
-      const sel = document.getElementById("city");
-      sel.innerHTML = cities
-        .map((c) => `<option value="${c.id}">${c.name}</option>`)
-        .join("");
-      sel.addEventListener("change", updateWageInfo);
-      updateWageInfo();
+      setStatus("无法加载城市数据。", true);
     }
 
     function currentCity() {
-      const id = document.getElementById("city").value;
-      return cities.find((c) => c.id === id);
+      return cities.find((c) => c.id === document.getElementById("city").value);
     }
 
     function updateWageInfo() {
@@ -203,19 +356,10 @@
       const avg = parseFloat(document.getElementById("avgWage").value);
       const el = document.getElementById("wageInfo");
       if (!Number.isFinite(avg) || avg <= 0) {
-        el.innerHTML = c
-          ? `<span class="cap">三倍上限：—</span><br><span style="color:#888">${c.source_note}</span>`
-          : "三倍上限：—";
+        el.innerHTML = c ? `<span class="cap">三倍上限：—</span><br><span style="color:#888">${c.source_note}</span>` : "三倍上限：—";
         return;
       }
-      el.innerHTML =
-        `<span class="cap">三倍上限：${fmt(avg * 3)} 元/月</span>` +
-        (c ? `<br><span style="color:#888">${c.source_note}</span>` : "");
-    }
-
-    function getAvgWage() {
-      const avg = parseFloat(document.getElementById("avgWage").value);
-      return Number.isFinite(avg) && avg > 0 ? avg : null;
+      el.innerHTML = `<span class="cap">三倍上限：${fmt(avg * 3)} 元/月</span>` + (c ? `<br><span style="color:#888">${c.source_note}</span>` : "");
     }
 
     function setStatus(msg, isError) {
@@ -224,118 +368,265 @@
       el.className = isError ? "error" : "";
     }
 
+    function togglePanel(checkId, boxId) {
+      document.getElementById(boxId).classList.toggle("disabled", !document.getElementById(checkId).checked);
+    }
+
+    function refreshLeaveDailyWage() {
+      const total = parseFloat(document.getElementById("leavePriorYearIncome").value);
+      const el = document.getElementById("leaveDailyWageInfo");
+      if (!Number.isFinite(total) || total <= 0) {
+        el.textContent = "假期日工资：—";
+        return;
+      }
+      const daily = total / ANNUAL_PAID_DAYS;
+      el.innerHTML = `<span class="cap">假期日工资：${fmt(total)} ÷ 250 = ${fmt(daily)} 元/天</span>`;
+    }
+
+    function anyLeaveEnabled() {
+      return (
+        document.getElementById("statutoryAnnualEnabled").checked ||
+        document.getElementById("statutoryHolidayEnabled").checked ||
+        document.getElementById("welfareAnnualEnabled").checked ||
+        document.getElementById("overtimeEnabled").checked
+      );
+    }
+
+    function readRadio(name) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? parseFloat(el.value) : null;
+    }
+
+    function getLeaveDailyWage() {
+      const total = parseFloat(document.getElementById("leavePriorYearIncome").value);
+      if (!Number.isFinite(total) || total <= 0) return null;
+      return total / ANNUAL_PAID_DAYS;
+    }
+
+    function showResultSection() {
+      document.getElementById("resultSection").classList.add("visible");
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const lines = [];
+      for (const paragraph of text.split("\n")) {
+        if (!paragraph) {
+          lines.push("");
+          continue;
+        }
+        let line = "";
+        for (const ch of paragraph) {
+          const next = line + ch;
+          if (line && ctx.measureText(next).width > maxWidth) {
+            lines.push(line);
+            line = ch;
+          } else {
+            line = next;
+          }
+        }
+        if (line) lines.push(line);
+      }
+      return lines;
+    }
+
+    function saveResultAsImage() {
+      const summary = document.getElementById("summary").textContent.trim();
+      const detail = document.getElementById("result").textContent.trim();
+      if (!detail) return setStatus("请先计算总包后再保存。", true);
+
+      const pad = 28;
+      const width = 720;
+      const titleFont = '700 22px -apple-system, "PingFang SC", "Helvetica Neue", sans-serif';
+      const summaryFont = '700 20px -apple-system, "PingFang SC", "Helvetica Neue", sans-serif';
+      const bodyFont = '14px Menlo, Monaco, "PingFang SC", monospace';
+      const footFont = '12px -apple-system, "PingFang SC", "Helvetica Neue", sans-serif';
+      const maxTextWidth = width - pad * 2;
+
+      const measure = document.createElement("canvas").getContext("2d");
+      measure.font = bodyFont;
+      const detailLines = wrapCanvasLines(measure, detail, maxTextWidth);
+
+      const lineHeights = { title: 30, summary: 28, body: 22, foot: 18, gap: 12 };
+      const height =
+        pad +
+        lineHeights.title +
+        lineHeights.gap +
+        lineHeights.summary +
+        lineHeights.gap +
+        detailLines.length * lineHeights.body +
+        lineHeights.gap +
+        lineHeights.foot +
+        pad;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = "#dde3ea";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, width - 1, height - 1);
+
+      let y = pad;
+      ctx.fillStyle = "#1a1a1a";
+      ctx.font = titleFont;
+      ctx.fillText("离职结算总包", pad, y + 20);
+      y += lineHeights.title + lineHeights.gap;
+
+      ctx.fillStyle = "#003d99";
+      ctx.font = summaryFont;
+      ctx.fillText(summary || "结算总包", pad, y + 18);
+      y += lineHeights.summary + lineHeights.gap;
+
+      ctx.fillStyle = "#1a1a1a";
+      ctx.font = bodyFont;
+      detailLines.forEach((line) => {
+        ctx.fillText(line, pad, y + 14);
+        y += lineHeights.body;
+      });
+
+      y += lineHeights.gap;
+      ctx.fillStyle = "#888888";
+      ctx.font = footFont;
+      ctx.fillText("仅供参考，以当地人社最新公布数据、劳动合同及具体案情为准。", pad, y + 12);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return setStatus("图片生成失败，请重试。", true);
+        const stamp = new Date().toISOString().slice(0, 10);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `离职结算总包_${stamp}.png`;
+        link.click();
+        URL.revokeObjectURL(url);
+        setStatus("图片已保存。");
+      }, "image/png");
+    }
+
     function runCalc() {
       const c = currentCity();
-      const income = parseFloat(document.getElementById("income").value);
+      const annualIncome = parseFloat(document.getElementById("annualIncome").value);
       const years = parseFloat(document.getElementById("years").value);
+      const avgWage = parseFloat(document.getElementById("avgWage").value);
 
-      if (!c) {
-        setStatus("请选择城市。", true);
-        return;
-      }
-      if (!Number.isFinite(income) || income <= 0) {
-        setStatus("请填写有效的月收入。", true);
-        return;
-      }
-      if (!Number.isFinite(years) || years <= 0) {
-        setStatus("请填写有效的工作年限。", true);
-        return;
-      }
-      const avgWage = getAvgWage();
-      if (avgWage === null) {
-        setStatus("请填写有效的社平月工资。", true);
-        return;
-      }
+      if (!c) return setStatus("请选择城市。", true);
+      if (!Number.isFinite(avgWage) || avgWage <= 0) return setStatus("请填写有效的社平月工资。", true);
+      if (!Number.isFinite(annualIncome) || annualIncome <= 0) return setStatus("请填写有效的年收入。", true);
+      if (!Number.isFinite(years) || years <= 0) return setStatus("请填写有效的工作年限。", true);
 
-      let bonusMonths = null;
-      let annualIncome = null;
-      if (document.getElementById("bonusEnabled").checked) {
-        bonusMonths = parseFloat(document.getElementById("bonusMonths").value);
-        annualIncome = parseFloat(document.getElementById("annualIncome").value);
-        if (!Number.isFinite(bonusMonths) || bonusMonths <= 0) {
-          setStatus("请填写有效的 +N 月数。", true);
-          return;
-        }
-        if (!Number.isFinite(annualIncome) || annualIncome <= 0) {
-          setStatus("请填写有效的全年工资总额。", true);
-          return;
-        }
-      }
+      const monthlyIncome = annualIncome / 12;
+      const r = calc(avgWage, monthlyIncome, years);
+      const lines = ["—— 离职结算总包 ——\n"];
+      lines.push(`城市：${c.name}`);
+      lines.push(`社平月工资：${fmt(avgWage)} 元（三倍上限 ${fmt(avgWage * 3)} 元）`);
+      lines.push(`年收入：${fmt(annualIncome)} 元 → 月均 ${fmt(monthlyIncome)} 元\n`);
 
-      const pkg = calcPackage(avgWage, income, years, bonusMonths, annualIncome);
-      const r = pkg.statutory;
-      const lines = ["—— 离职赔偿计算结果 ——\n"];
-      lines.push(
-        `社平月工资：${fmt(avgWage)} 元（三倍上限 ${fmt(avgWage * 3)} 元）`
-      );
-      lines.push(`城市：${c.name}\n`);
       lines.push("【法定经济补偿 N】");
       if (r.isCapped) {
-        lines.push("状态：高收入者（月收入超过当地社平工资 3 倍）");
-        lines.push(`月薪基数：${fmt(r.monthlyBase)} 元（三倍社平封顶）`);
-        lines.push(
-          years > 12
-            ? `工作年限：${years} 年 → 按法定上限计 12 年`
-            : `工作年限：${years} 年`
-        );
+        lines.push("状态：高收入封顶");
+        lines.push(`月薪基数：${fmt(r.monthlyBase)} 元`);
+        if (years > 12) lines.push(`工作年限：${years} 年 → 按上限 12 年`);
       } else {
-        lines.push("状态：普通收入（未触发三倍封顶）");
-        lines.push(`月薪基数：${fmt(r.monthlyBase)} 元（实际月收入）`);
+        lines.push(`月薪基数：${fmt(r.monthlyBase)} 元（月均）`);
         lines.push(`工作年限：${years} 年`);
       }
-      lines.push(`有效计薪年限：${r.effectiveYears} 年`);
-      lines.push(`\n计算公式：${fmt(r.monthlyBase)} × ${r.effectiveYears}`);
-      lines.push(`\n小计 N：${fmt(r.total)} 元`);
+      lines.push(`计算公式：${fmt(r.monthlyBase)} × ${r.effectiveYears}`);
+      lines.push(`小计 N：${fmt(r.total)} 元`);
 
-      if (pkg.bonus) {
-        const b = pkg.bonus;
+      let grandTotal = r.total;
+
+      if (document.getElementById("bonusEnabled").checked) {
+        const bonusMonths = parseFloat(document.getElementById("bonusMonths").value);
+        if (!Number.isFinite(bonusMonths) || bonusMonths <= 0) return setStatus("请填写有效的 +N 月数。", true);
+        const b = calcBonusFromMonthly(monthlyIncome, bonusMonths);
         lines.push(`\n【公司额外 +${b.bonusMonths}】`);
-        lines.push(
-          `全年工资：${fmt(b.annualIncome)} 元 → 月均 ${fmt(b.monthly)} 元`
-        );
-        lines.push(
-          `计算公式：${fmt(b.annualIncome)} ÷ 12 × ${b.bonusMonths}`
-        );
-        lines.push(`小计 +${b.bonusMonths}：${fmt(b.total)} 元`);
+        lines.push(`${fmt(annualIncome)} ÷ 12 × ${b.bonusMonths} = ${fmt(b.total)} 元`);
+        grandTotal += b.total;
+      }
+
+      const leaveOpts = {
+        statutoryAnnualDays: 0,
+        statutoryAnnualMult: 3,
+        statutoryHolidayDays: 0,
+        statutoryHolidayMult: 3,
+        welfareAnnualDays: 0,
+        welfareAnnualMult: 1,
+        overtimeDays: 0,
+        overtimeMult: 2,
+      };
+      if (document.getElementById("statutoryAnnualEnabled").checked) {
+        leaveOpts.statutoryAnnualDays = parseFloat(document.getElementById("statutoryAnnualDays").value) || 0;
+        leaveOpts.statutoryAnnualMult = readRadio("statutoryAnnualMult") || 3;
+        if (leaveOpts.statutoryAnnualDays <= 0) return setStatus("请填写未休法定年假天数。", true);
+      }
+      if (document.getElementById("statutoryHolidayEnabled").checked) {
+        leaveOpts.statutoryHolidayDays = parseFloat(document.getElementById("statutoryHolidayDays").value) || 0;
+        leaveOpts.statutoryHolidayMult = readRadio("statutoryHolidayMult") || 3;
+        if (leaveOpts.statutoryHolidayDays <= 0) return setStatus("请填写法定节假日加班天数。", true);
+      }
+      if (document.getElementById("welfareAnnualEnabled").checked) {
+        leaveOpts.welfareAnnualDays = parseFloat(document.getElementById("welfareAnnualDays").value) || 0;
+        leaveOpts.welfareAnnualMult = readRadio("welfareAnnualMult") || 1;
+        if (leaveOpts.welfareAnnualDays <= 0) return setStatus("请填写未休福利年假天数。", true);
+      }
+      if (document.getElementById("overtimeEnabled").checked) {
+        leaveOpts.overtimeDays = parseFloat(document.getElementById("overtimeDays").value) || 0;
+        leaveOpts.overtimeMult = readRadio("overtimeMult") || 2;
+        if (leaveOpts.overtimeDays <= 0) return setStatus("请填写加班天数。", true);
+      }
+
+      const hasLeave = anyLeaveEnabled();
+      if (hasLeave) {
+        const leaveDaily = getLeaveDailyWage();
+        if (leaveDaily === null) return setStatus("请填写有效的上一年度现金收入总额。", true);
+        const leave = calcLeave(leaveDaily, leaveOpts);
+        lines.push("\n【假期补偿】");
+        lines.push(`假期日工资：${fmt(leaveDaily)} 元/天`);
+        leave.items.forEach((item) => {
+          lines.push(`${item.title}：${item.days} 天 × ${fmt(leaveDaily)} × ${item.mult} = ${fmt(item.total)} 元`);
+          lines.push(`  (${item.note})`);
+        });
+        lines.push(`小计假期：${fmt(leave.total)} 元`);
+        grandTotal += leave.total;
       }
 
       lines.push("\n========================================");
-      if (pkg.bonus) {
-        lines.push(`合计（N+${pkg.bonus.bonusMonths}）：${fmt(pkg.grandTotal)} 元`);
-      } else {
-        lines.push(`合计（N）：${fmt(pkg.grandTotal)} 元`);
-      }
+      lines.push(`结算总包：${fmt(grandTotal)} 元`);
 
-      document.getElementById("summary").textContent = pkg.bonus
-        ? `合计 N+${pkg.bonus.bonusMonths}：${fmt(pkg.grandTotal)} 元`
-        : `赔偿总额（N）：${fmt(pkg.grandTotal)} 元`;
+      document.getElementById("summary").textContent = `结算总包：${fmt(grandTotal)} 元`;
       document.getElementById("result").textContent = lines.join("\n");
-      setStatus("计算完成。");
+      showResultSection();
+      setStatus("计算完成，可点击「保存为图片」导出。");
     }
 
-    function toggleBonusBox() {
-      const on = document.getElementById("bonusEnabled").checked;
-      document.getElementById("bonusBox").classList.toggle("disabled", !on);
-    }
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
 
-    document.getElementById("bonusEnabled").addEventListener("change", toggleBonusBox);
-    toggleBonusBox();
+    document.getElementById("bonusEnabled").addEventListener("change", () => togglePanel("bonusEnabled", "bonusBox"));
+    document.getElementById("statutoryAnnualEnabled").addEventListener("change", () => togglePanel("statutoryAnnualEnabled", "statutoryAnnualBox"));
+    document.getElementById("statutoryHolidayEnabled").addEventListener("change", () => togglePanel("statutoryHolidayEnabled", "statutoryHolidayBox"));
+    document.getElementById("welfareAnnualEnabled").addEventListener("change", () => togglePanel("welfareAnnualEnabled", "welfareAnnualBox"));
+    document.getElementById("overtimeEnabled").addEventListener("change", () => togglePanel("overtimeEnabled", "overtimeBox"));
+    togglePanel("bonusEnabled", "bonusBox");
+    togglePanel("statutoryAnnualEnabled", "statutoryAnnualBox");
+    togglePanel("statutoryHolidayEnabled", "statutoryHolidayBox");
+    togglePanel("welfareAnnualEnabled", "welfareAnnualBox");
+    togglePanel("overtimeEnabled", "overtimeBox");
 
     document.getElementById("avgWage").addEventListener("input", refreshCapDisplay);
-    document.getElementById("avgWage").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runCalc();
-    });
+    document.getElementById("leavePriorYearIncome").addEventListener("input", refreshLeaveDailyWage);
     document.getElementById("calcBtn").addEventListener("click", runCalc);
-    document.getElementById("income").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runCalc();
-    });
-    document.getElementById("years").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runCalc();
-    });
-
-    loadCities().catch(() => {
-      setStatus("无法加载城市数据，请检查网络或刷新页面。", true);
-    });
+    document.getElementById("saveImageBtn").addEventListener("click", saveResultAsImage);
+    loadCities().then(() => refreshLeaveDailyWage());
   </script>
 </body>
 </html>

@@ -1,10 +1,16 @@
 import unittest
 
-from calculator import calc_bonus, calc_compensation, calc_package
+from calculator import (
+    calc_bonus,
+    calc_compensation,
+    calc_leave_compensation,
+    calc_package,
+    daily_wage_from_monthly,
+)
 
 
 class TestCalcCompensation(unittest.TestCase):
-    BEIJING_AVG = 11937.0
+    BEIJING_AVG = 15701.08
 
     def test_standard_earner(self):
         result = calc_compensation(self.BEIJING_AVG, 10_000, 10)
@@ -16,9 +22,9 @@ class TestCalcCompensation(unittest.TestCase):
     def test_high_earner_capped_at_12_years(self):
         result = calc_compensation(self.BEIJING_AVG, 50_000, 14)
         self.assertTrue(result.is_capped)
-        self.assertEqual(result.monthly_base, 35_811)
+        self.assertEqual(result.monthly_base, 47_103.24)
         self.assertEqual(result.effective_years, 12)
-        self.assertEqual(result.total, 429_732)
+        self.assertEqual(result.total, 565_238.88)
 
     def test_boundary_income_equals_cap(self):
         cap = 12_434 * 3
@@ -34,14 +40,26 @@ class TestCalcBonus(unittest.TestCase):
         self.assertEqual(result.total, 30_000)
 
     def test_package_n_plus_three(self):
-        package = calc_package(
-            11_937, 10_000, 10, bonus_months=3, annual_income=120_000
-        )
+        package = calc_package(15_701.08, 10_000, 10, bonus_months=3)
         self.assertEqual(package.statutory.total, 100_000)
         self.assertIsNotNone(package.bonus)
         assert package.bonus is not None
         self.assertEqual(package.bonus.total, 30_000)
         self.assertEqual(package.grand_total, 130_000)
+
+
+class TestCalcLeave(unittest.TestCase):
+    def test_statutory_annual_default_triple(self):
+        daily = daily_wage_from_monthly(21_750)
+        leave = calc_leave_compensation(daily, statutory_annual_days=5)
+        self.assertAlmostEqual(leave.total, 5 * daily * 3)
+
+    def test_statutory_annual_negotiated_double(self):
+        daily = daily_wage_from_monthly(21_750)
+        leave = calc_leave_compensation(
+            daily, statutory_annual_days=5, statutory_annual_multiplier=2
+        )
+        self.assertAlmostEqual(leave.total, 5 * daily * 2)
 
 
 if __name__ == "__main__":
