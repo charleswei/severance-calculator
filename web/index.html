@@ -238,9 +238,12 @@
       有未休福利年假（公司制度）
     </label>
     <div id="welfareAnnualBox" class="panel-box disabled">
+      <label for="welfareAnnualBasicSalary">年基本工资（元）</label>
+      <input id="welfareAnnualBasicSalary" type="number" min="0" step="1000" value="360000" />
+      <p class="meta" id="welfareDailyWageInfo"></p>
       <label for="welfareAnnualDays">未休福利年假天数</label>
       <input id="welfareAnnualDays" type="number" min="0" step="0.5" value="3" />
-      <p class="hint">按劳动合同/员工手册约定，常见为 1 倍日工资</p>
+      <p class="hint">日工资 = 年基本工资 ÷ 250；补偿 = 日工资 × 未休天数 × 倍数（不含奖金、津贴）</p>
       <div class="radio-row">
         <span style="font-weight:600">补偿倍数：</span>
         <label><input type="radio" name="welfareAnnualMult" value="1" checked />1倍</label>
@@ -309,14 +312,15 @@
       return { monthly, total: monthly * bonusMonths, bonusMonths };
     }
 
-    function calcLeave(dailyWage, opts) {
+    function calcLeave(cashDailyWage, opts) {
       const items = [];
       if (opts.statutoryAnnualDays > 0) {
         items.push({
           title: "未休法定带薪年休假",
           days: opts.statutoryAnnualDays,
           mult: opts.statutoryAnnualMult,
-          total: opts.statutoryAnnualDays * dailyWage * opts.statutoryAnnualMult,
+          dailyWage: cashDailyWage,
+          total: opts.statutoryAnnualDays * cashDailyWage * opts.statutoryAnnualMult,
           note: "《年休假办法》第10条；协商延期离职可按所选倍数",
         });
       }
@@ -325,7 +329,8 @@
           title: "法定节假日加班",
           days: opts.statutoryHolidayDays,
           mult: opts.statutoryHolidayMult,
-          total: opts.statutoryHolidayDays * dailyWage * opts.statutoryHolidayMult,
+          dailyWage: cashDailyWage,
+          total: opts.statutoryHolidayDays * cashDailyWage * opts.statutoryHolidayMult,
           note: "《劳动法》第44条",
         });
       }
@@ -334,8 +339,9 @@
           title: "未休福利年假",
           days: opts.welfareAnnualDays,
           mult: opts.welfareAnnualMult,
-          total: opts.welfareAnnualDays * dailyWage * opts.welfareAnnualMult,
-          note: "公司制度约定",
+          dailyWage: opts.welfareDailyWage,
+          total: opts.welfareAnnualDays * opts.welfareDailyWage * opts.welfareAnnualMult,
+          note: "年基本工资÷250×未休天数；公司制度约定",
         });
       }
       if (opts.overtimeDays > 0) {
@@ -343,12 +349,13 @@
           title: "未休/未调休加班",
           days: opts.overtimeDays,
           mult: opts.overtimeMult,
-          total: opts.overtimeDays * dailyWage * opts.overtimeMult,
+          dailyWage: cashDailyWage,
+          total: opts.overtimeDays * cashDailyWage * opts.overtimeMult,
           note: "《劳动法》第44条",
         });
       }
       const total = items.reduce((s, i) => s + i.total, 0);
-      return { dailyWage, items, total };
+      return { cashDailyWage, items, total };
     }
 
     let presetCities = [];
@@ -558,6 +565,18 @@
       );
     }
 
+    function needsCashLeaveDaily() {
+      return (
+        document.getElementById("statutoryAnnualEnabled").checked ||
+        document.getElementById("statutoryHolidayEnabled").checked ||
+        document.getElementById("overtimeEnabled").checked
+      );
+    }
+
+    function needsWelfareBasicSalary() {
+      return document.getElementById("welfareAnnualEnabled").checked;
+    }
+
     function readRadio(name) {
       const el = document.querySelector(`input[name="${name}"]:checked`);
       return el ? parseFloat(el.value) : null;
@@ -567,6 +586,23 @@
       const total = parseFloat(document.getElementById("leavePriorYearIncome").value);
       if (!Number.isFinite(total) || total <= 0) return null;
       return total / ANNUAL_PAID_DAYS;
+    }
+
+    function getWelfareDailyWage() {
+      const basic = parseFloat(document.getElementById("welfareAnnualBasicSalary").value);
+      if (!Number.isFinite(basic) || basic <= 0) return null;
+      return basic / ANNUAL_PAID_DAYS;
+    }
+
+    function refreshWelfareDailyWage() {
+      const basic = parseFloat(document.getElementById("welfareAnnualBasicSalary").value);
+      const el = document.getElementById("welfareDailyWageInfo");
+      if (!Number.isFinite(basic) || basic <= 0) {
+        el.textContent = "福利年假日工资：—";
+        return;
+      }
+      const daily = basic / ANNUAL_PAID_DAYS;
+      el.innerHTML = `<span class="cap">福利年假日工资：${fmt(basic)} ÷ 250 = ${fmt(daily)} 元/天</span>`;
     }
 
     function showResultSection() {
@@ -737,6 +773,9 @@
         leaveOpts.welfareAnnualDays = parseFloat(document.getElementById("welfareAnnualDays").value) || 0;
         leaveOpts.welfareAnnualMult = readRadio("welfareAnnualMult") || 1;
         if (leaveOpts.welfareAnnualDays <= 0) return setStatus("请填写未休福利年假天数。", true);
+        const welfareDaily = getWelfareDailyWage();
+        if (welfareDaily === null) return setStatus("请填写有效的年基本工资。", true);
+        leaveOpts.welfareDailyWage = welfareDaily;
       }
       if (document.getElementById("overtimeEnabled").checked) {
         leaveOpts.overtimeDays = parseFloat(document.getElementById("overtimeDays").value) || 0;
@@ -746,13 +785,24 @@
 
       const hasLeave = anyLeaveEnabled();
       if (hasLeave) {
-        const leaveDaily = getLeaveDailyWage();
-        if (leaveDaily === null) return setStatus("请填写有效的上一年度现金收入总额。", true);
-        const leave = calcLeave(leaveDaily, leaveOpts);
+        let leaveDaily = null;
+        if (needsCashLeaveDaily()) {
+          leaveDaily = getLeaveDailyWage();
+          if (leaveDaily === null) return setStatus("请填写有效的上一年度现金收入总额。", true);
+        }
+        if (needsWelfareBasicSalary() && leaveOpts.welfareDailyWage === undefined) {
+          return setStatus("请填写有效的年基本工资。", true);
+        }
+        const leave = calcLeave(leaveDaily ?? 0, leaveOpts);
         lines.push("\n【假期补偿】");
-        lines.push(`假期日工资：${fmt(leaveDaily)} 元/天`);
+        if (leaveDaily !== null) {
+          lines.push(`法定/加班日工资：${fmt(leaveDaily)} 元/天（上年度现金收入 ÷ 250）`);
+        }
+        if (leaveOpts.welfareDailyWage !== undefined) {
+          lines.push(`福利年假日工资：${fmt(leaveOpts.welfareDailyWage)} 元/天（年基本工资 ÷ 250）`);
+        }
         leave.items.forEach((item) => {
-          lines.push(`${item.title}：${item.days} 天 × ${fmt(leaveDaily)} × ${item.mult} = ${fmt(item.total)} 元`);
+          lines.push(`${item.title}：${item.days} 天 × ${fmt(item.dailyWage)} × ${item.mult} = ${fmt(item.total)} 元`);
           lines.push(`  (${item.note})`);
         });
         lines.push(`小计假期：${fmt(leave.total)} 元`);
@@ -790,11 +840,15 @@
 
     document.getElementById("avgWage").addEventListener("input", refreshCapDisplay);
     document.getElementById("leavePriorYearIncome").addEventListener("input", refreshLeaveDailyWage);
+    document.getElementById("welfareAnnualBasicSalary").addEventListener("input", refreshWelfareDailyWage);
     document.getElementById("saveCustomCityBtn").addEventListener("click", saveCustomCity);
     document.getElementById("deleteCustomCityBtn").addEventListener("click", deleteCustomCity);
     document.getElementById("calcBtn").addEventListener("click", runCalc);
     document.getElementById("saveImageBtn").addEventListener("click", saveResultAsImage);
-    loadCities().then(() => refreshLeaveDailyWage());
+    loadCities().then(() => {
+      refreshLeaveDailyWage();
+      refreshWelfareDailyWage();
+    });
   </script>
 </body>
 </html>

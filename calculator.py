@@ -64,6 +64,14 @@ def daily_wage_from_prior_year_cash_total(prior_year_total: float) -> float:
     return prior_year_total / ANNUAL_PAID_DAYS
 
 
+def daily_wage_from_annual_basic_salary(annual_basic_salary: float) -> float:
+    """年基本工资折算日工资（福利年假常用口径）。
+
+    日工资 = 年基本工资 ÷ 250（年计薪天数）。
+    """
+    return annual_basic_salary / ANNUAL_PAID_DAYS
+
+
 def calc_compensation(
     avg_monthly_wage: float, income: float, years: float
 ) -> CompensationResult:
@@ -153,16 +161,20 @@ def calc_overtime_unused(
 
 
 def calc_welfare_annual_leave(
-    days: float, daily_wage: float, multiplier: float
+    days: float, annual_basic_salary: float, multiplier: float
 ) -> LeaveLineItem:
-    """未休福利年假（公司制度，非国家强制标准）。"""
+    """未休福利年假（公司制度，非国家强制标准）。
+
+    日工资 = 年基本工资 ÷ 250；补偿 = 日工资 × 未休天数 × 倍数。
+    """
+    daily_wage = daily_wage_from_annual_basic_salary(annual_basic_salary)
     return LeaveLineItem(
         category="welfare_annual",
         days=days,
         daily_wage=daily_wage,
         multiplier=multiplier,
         total=days * daily_wage * multiplier,
-        legal_note="福利年假按劳动合同/员工手册约定折算（本工具按所选倍数估算）",
+        legal_note="福利年假：年基本工资÷250×未休天数（按劳动合同/员工手册约定倍数）",
     )
 
 
@@ -174,6 +186,7 @@ def calc_leave_compensation(
     statutory_holiday_days: float | None = None,
     statutory_holiday_multiplier: float | None = None,
     welfare_annual_days: float | None = None,
+    welfare_annual_basic_salary: float | None = None,
     welfare_annual_multiplier: float | None = None,
     overtime_days: float | None = None,
     overtime_multiplier: float | None = None,
@@ -197,11 +210,15 @@ def calc_leave_compensation(
     if (
         welfare_annual_days is not None
         and welfare_annual_days > 0
+        and welfare_annual_basic_salary is not None
+        and welfare_annual_basic_salary > 0
         and welfare_annual_multiplier is not None
     ):
         items.append(
             calc_welfare_annual_leave(
-                welfare_annual_days, daily_wage, welfare_annual_multiplier
+                welfare_annual_days,
+                welfare_annual_basic_salary,
+                welfare_annual_multiplier,
             )
         )
     if (

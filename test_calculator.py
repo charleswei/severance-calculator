@@ -5,6 +5,7 @@ from calculator import (
     calc_compensation,
     calc_leave_compensation,
     calc_package,
+    daily_wage_from_annual_basic_salary,
     daily_wage_from_monthly,
 )
 
@@ -60,6 +61,18 @@ class TestCalcLeave(unittest.TestCase):
             daily, statutory_annual_days=5, statutory_annual_multiplier=2
         )
         self.assertAlmostEqual(leave.total, 5 * daily * 2)
+
+    def test_welfare_annual_from_basic_salary(self):
+        basic = 360_000
+        welfare_daily = daily_wage_from_annual_basic_salary(basic)
+        leave = calc_leave_compensation(
+            0,
+            welfare_annual_days=3,
+            welfare_annual_basic_salary=basic,
+            welfare_annual_multiplier=1,
+        )
+        self.assertAlmostEqual(welfare_daily, basic / 250)
+        self.assertAlmostEqual(leave.total, 3 * welfare_daily)
 
 
 if __name__ == "__main__":
